@@ -2,7 +2,7 @@
 
 How does one vehicle's planned motion change when another driver is also choosing a trajectory? This project studies a two-car intersection and a robot navigating among two pedestrians.
 
-![Two vehicles approaching an intersection](simulation/results/intersection_animation.gif)
+![Two vehicles approaching an intersection](simulation/results/robot_human1_animation.gif)
 
 [Technical report](report/report.pdf) · [Slides](presentation/presentation.pdf) · [All trajectories](simulation/results/)
 
