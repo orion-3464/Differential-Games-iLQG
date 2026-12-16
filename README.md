@@ -1,25 +1,35 @@
-# Differential Games using iLQG
+# Differential games · Trajectory optimization in Julia
 
-[![Language: Julia](https://img.shields.io/badge/Language-Julia-9558B2.svg)](https://julialang.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+How does one vehicle's planned motion change when another driver is also choosing a trajectory? This project studies a two-car intersection and a robot navigating among two pedestrians.
 
-## Overview
+![Two vehicles approaching an intersection](simulation/results/intersection_animation.gif)
 
-This repository contains the source code, technical report, and presentation materials for a project exploring Differential Games through the lens of the Iterative Linear Quadratic Gaussian (iLQG) optimal control algorithm. 
+[Technical report](report/report.pdf) · [Slides](presentation/presentation.pdf) · [All trajectories](simulation/results/)
 
-The project focuses on extending single-agent trajectory optimization techniques to multi-agent scenarios, modeling continuous-time dynamic interactions where multiple actors possess coupled, often competing, objectives. All simulations and numerical computations are implemented in Julia to leverage its performance and mathematical syntax in scientific computing.
+## Models and experiments
 
-## Theoretical Framework
+The project defines the player dynamics, costs, controls and initial conditions in Julia. The numerical solver comes from **iLQGames.jl**. Each script calls `iLQSolver` and checks convergence before rendering results.
 
-*   **Differential Games:** A mathematical framework extending optimal control theory to multi-agent systems. It is utilized to model the interactions of independent actors within a shared dynamical system, with applications in autonomous navigation, economics, and aerospace engineering.
-*   **iLQG Algorithm:** A robust trajectory optimization method for solving non-linear control problems. By iteratively constructing local linear-quadratic approximations of the system dynamics and cost functions, iLQG can be adapted to efficiently compute local Nash equilibria in multi-agent environments.
+| Scenario | Model | Output |
+|---|---|---|
+| [Intersection](simulation/two-player-intersection.jl) | Two bicycle models with different wheelbases. Costs account for proximity, lane boundaries, speed and effort. | [Trajectory](simulation/results/intersection.png) |
+| [Robot and pedestrians](simulation/human_robot1.jl) | Three agents with separate controls and coupled objectives. | [Animation](simulation/results/robot_human1_animation.gif) |
+| [Disturbed motion](simulation/human_robot2.jl) | The same cost functions with three seeded acceleration disturbances. | [Animation](simulation/results/robot_human2_animation.gif) |
 
-## Repository Structure
+## Run from the repository root
 
-```text
-Differential-Games-iLQG/
-├── presentation/    # Presentation slides summarizing the methodology and findings
-├── report/          # Comprehensive technical report detailing the mathematical formulations
-├── simulation/      # Julia source code for the iLQG algorithm and system environments
-├── .gitignore       # Standard version control ignore rules
-└── README.md        # Project documentation
+Install Julia and run each scenario in a fresh process. The scripts use relative output paths and can overwrite the saved figures.
+
+```bash
+cd simulation
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=. two-player-intersection.jl
+julia --project=. human_robot1.jl
+julia --project=. human_robot2.jl
+```
+
+[Project.toml](simulation/Project.toml) lists the dependencies. Package versions may vary without a committed manifest.
+
+## Interpreting the plots
+
+Compare the two pedestrian scenarios to see how changes to the dynamics affect the planned paths. The disturbance generator uses seed 12345. Proximity is penalized in the objective, so solver convergence alone does not certify collision-free motion or global optimality.
